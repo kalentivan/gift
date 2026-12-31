@@ -280,6 +280,7 @@
       const openLabel = document.querySelector(".open-label");
       const close = document.querySelector(".close");
       let modelReady = false;
+      let modelPromise = null;
 
       const openGift = () => {
         gift.classList.add("open");
@@ -392,6 +393,21 @@
         animate();
       }
 
+      function preloadModel() {
+        if (modelPromise) return modelPromise;
+        const loader = new GLTFLoader();
+        modelPromise = new Promise((resolve, reject) => {
+          loader.load("assets/bunny.glb", (file) => resolve(file.scene), undefined, reject);
+        }).catch((error) => {
+          console.error("Не удалось загрузить assets/bunny.glb", error);
+          return null;
+        });
+        return modelPromise;
+      }
+
+      // Загружаем тяжёлую модель заранее, но не показываем её до открытия подарка.
+      preloadModel();
+
       function initMeshyModel() {
         const canvas = document.querySelector("#model-canvas");
         const host = canvas.parentElement;
@@ -417,9 +433,13 @@
 
         const asset = new THREE.Group();
         world.add(asset);
-        const loader = new GLTFLoader();
-        loader.load("assets/bunny.glb", (file) => {
-          const model = file.scene;
+        preloadModel().then((source) => {
+          if (!source) {
+            const fallback = new THREE.Mesh(new THREE.SphereGeometry(.85, 32, 24), new THREE.MeshStandardMaterial({ color: 0xf3efe4, roughness: .24, metalness: .16 }));
+            fallback.position.y = 1.2; fallback.castShadow = true; asset.add(fallback);
+            return;
+          }
+          const model = source.clone(true);
           model.traverse((node) => {
             if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; }
           });
@@ -430,10 +450,6 @@
           model.scale.setScalar(scale);
           model.position.set(-center.x * scale, .08 - bounds.min.y * scale, -center.z * scale);
           asset.add(model);
-        }, undefined, (error) => {
-          console.error("Не удалось загрузить assets/bunny.glb", error);
-          const fallback = new THREE.Mesh(new THREE.SphereGeometry(.85, 32, 24), new THREE.MeshStandardMaterial({ color: 0xf3efe4, roughness: .24, metalness: .16 }));
-          fallback.position.y = 1.2; fallback.castShadow = true; asset.add(fallback);
         });
 
         const ground = new THREE.Mesh(new THREE.CircleGeometry(2.2, 64), new THREE.MeshBasicMaterial({ color: 0x597282, transparent: true, opacity: .26 }));
