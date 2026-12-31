@@ -231,9 +231,8 @@
     </div>
     <main class="page-shell">
       <header class="hero">
-        <p class="eyebrow">Особенное новогоднее послание</p>
         <h1>С Новым годом,<span>Милена Игоревна</span></h1>
-        <p class="subtitle">Пусть этот год будет таким же светлым, красивым и волшебным, как вы сами.</p>
+        <p class="subtitle">Пусть этот год будет таким же светлым, красивым и волшебным, и исполнятся все ваши мечты!</p>
         <div class="ornament" aria-hidden="true">✦</div>
       </header>
 
@@ -261,7 +260,6 @@
               </button>
             </div>
           </div>
-          <button class="open-label" type="button">Открыть подарок 🎁</button>
         </div>
       </section>
     </main>
@@ -275,8 +273,7 @@
           <span class="sparkle s1"></span><span class="sparkle s2"></span><span class="sparkle s3"></span>
         </div>
         <div class="message">
-          <div class="message-kicker">Подарок внутри</div>
-          <h2 id="modal-title">С Новым годом,<br />дорогая королева</h2>
+          <h2 id="modal-title">С Новым годом,<br />дорогая Королева</h2>
           <p>Небольшой подарочек под ёлочку от Деда Мороза — пусть эта статуэтка пополнит твою коллекцию.</p>
           <p>Желаю исполнения твоих желаний, любви и радости. Пусть этот год принесёт нам много путешествий, тёплых встреч и приятных воспоминаний. С праздником! ✦</p>
           <p class="signature">Подарок уже ждёт Вас дома 🎁</p>
@@ -331,7 +328,6 @@
 
       const modal = document.querySelector(".modal");
       const gift = document.querySelector(".gift-button");
-      const openLabel = document.querySelector(".open-label");
       const close = document.querySelector(".close");
       let modelReady = false;
       let modelPromise = null;
@@ -345,7 +341,6 @@
         close.focus();
       };
       gift.addEventListener("click", openGift);
-      openLabel.addEventListener("click", openGift);
       const closeModal = () => {
         modal.classList.remove("visible");
         modal.setAttribute("aria-hidden", "true");
@@ -371,10 +366,10 @@
 
         const world = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(31, host.clientWidth / host.clientHeight, .1, 100);
-        camera.position.set(0, 2.05, 6.2);
+        camera.position.set(0, 2.05, 8.6);
         const controls = new OrbitControls(camera, canvas);
         controls.enableDamping = true; controls.dampingFactor = .06;
-        controls.minDistance = 4.2; controls.maxDistance = 8.2;
+        controls.minDistance = 5.8; controls.maxDistance = 12;
         controls.target.set(0, 1.45, 0);
 
         world.add(new THREE.HemisphereLight(0xe4fffb, 0x14203c, 2.5));
@@ -474,10 +469,10 @@
 
         const world = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(31, host.clientWidth / host.clientHeight, .1, 100);
-        camera.position.set(0, 1.75, 6.4);
+        camera.position.set(0, 2.0, 8.6);
         const controls = new OrbitControls(camera, canvas);
         controls.enableDamping = true; controls.dampingFactor = .06;
-        controls.minDistance = 4.2; controls.maxDistance = 8.5;
+        controls.minDistance = 5.8; controls.maxDistance = 12;
         controls.target.set(0, 1.55, 0);
 
         world.add(new THREE.HemisphereLight(0xe4fffb, 0x14203c, 2.5));
