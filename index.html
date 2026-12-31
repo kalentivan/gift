@@ -51,6 +51,21 @@
       .aurora.two { right: -14vw; bottom: -16vw; background: #e33e78; animation-delay: -5s; }
       .snow-layer { position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
       .snowflake { position: absolute; top: -30px; color: rgba(236, 255, 253, .8); text-shadow: 0 0 12px rgba(182,243,235,.75); animation: snowfall linear infinite; }
+      body.locked { overflow: hidden; }
+      .auth-gate { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 22px; background: rgba(3, 10, 15, .78); backdrop-filter: blur(16px); transition: opacity .45s ease, visibility .45s ease; }
+      .auth-gate.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+      .auth-card { width: min(390px, 100%); padding: 34px 30px 30px; border: 1px solid rgba(182, 243, 235, .24); border-radius: 24px; background: linear-gradient(145deg, rgba(11, 42, 44, .96), rgba(19, 16, 34, .98)); box-shadow: 0 26px 100px rgba(0,0,0,.5); text-align: center; animation: auth-in .6s cubic-bezier(.2,.9,.2,1) both; }
+      .auth-kicker { margin: 0 0 9px; color: var(--gold); font-size: .68rem; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
+      .auth-card h2 { margin: 0; color: var(--gold-hot); font-family: "Cormorant Garamond", Georgia, serif; font-size: 2.8rem; line-height: .9; }
+      .auth-card p { margin: 15px 0 24px; color: var(--muted); font-size: .88rem; line-height: 1.55; }
+      .auth-form { display: grid; gap: 14px; text-align: left; }
+      .auth-form label { display: grid; gap: 7px; color: #d7eee8; font-size: .78rem; font-weight: 700; }
+      .auth-form input { width: 100%; border: 1px solid rgba(182, 243, 235, .24); border-radius: 12px; padding: 12px 14px; color: var(--ink); background: rgba(2, 13, 25, .6); outline: none; font: inherit; transition: border-color .2s ease, box-shadow .2s ease; }
+      .auth-form input::placeholder { color: rgba(167, 199, 193, .55); }
+      .auth-form input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(249, 212, 119, .12); }
+      .auth-submit { margin-top: 5px; border: 0; border-radius: 999px; padding: 12px 18px; color: #242323; background: linear-gradient(110deg, #f3c86b, #fff0b0); cursor: pointer; font: 800 .82rem "Manrope", system-ui, sans-serif; transition: transform .2s ease, box-shadow .2s ease; }
+      .auth-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(249,212,119,.2); }
+      .auth-error { margin: 2px 0 0 !important; color: #ff9aab !important; font-size: .78rem !important; }
 
       .hero { max-width: 1160px; margin: 0 auto; text-align: center; }
       .eyebrow { margin: 0 0 16px; color: var(--gold); font-size: .73rem; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; }
@@ -125,6 +140,7 @@
       @keyframes twinkle { 50% { opacity: .45; transform: translateX(-50%) scale(.78) rotate(8deg); } }
       @keyframes bulb { to { filter: brightness(1.5); transform: scale(1.25); } }
       @keyframes gift-pop { 30% { transform: translateY(-14px) rotate(2deg); } 70% { transform: translateY(3px) rotate(-1deg); } }
+      @keyframes auth-in { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
       @media (max-width: 760px) {
         .page-shell { padding-top: 26px; }
@@ -196,6 +212,23 @@
     <div class="aurora one"></div>
     <div class="aurora two"></div>
     <div class="snow-layer" aria-hidden="true"></div>
+    <div class="auth-gate" id="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <div class="auth-card">
+        <p class="auth-kicker">Небольшая проверка</p>
+        <h2 id="auth-title">Откройте открытку</h2>
+        <p>Ответьте на два вопроса, чтобы попасть внутрь новогоднего сюрприза.</p>
+        <form class="auth-form" id="auth-form">
+          <label for="auth-name">Кто вы?
+            <input id="auth-name" name="name" type="text" placeholder="Ваш ответ" autocomplete="off" required />
+          </label>
+          <label for="auth-password">Пароль
+            <input id="auth-password" name="password" type="password" placeholder="Твой любимый город" autocomplete="off" required />
+          </label>
+          <button class="auth-submit" type="submit">Войти в праздник ✦</button>
+          <p class="auth-error" id="auth-error" hidden>Кажется, один из ответов не подошёл. Попробуйте ещё раз.</p>
+        </form>
+      </div>
+    </div>
     <main class="page-shell">
       <header class="hero">
         <p class="eyebrow">Особенное новогоднее послание</p>
@@ -273,6 +306,28 @@
         flake.style.setProperty("--sway", `${-80 + Math.random() * 160}px`);
         snowLayer.append(flake);
       }
+
+      const authGate = document.querySelector("#auth-gate");
+      const authForm = document.querySelector("#auth-form");
+      const authError = document.querySelector("#auth-error");
+      document.body.classList.add("locked");
+      authForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const formData = new FormData(authForm);
+        const normalize = (value) => String(value).trim().toLocaleLowerCase("ru-RU").replaceAll("ё", "е");
+        const isQueen = normalize(formData.get("name")) === "королева";
+        const isPasswordCorrect = normalize(formData.get("password")) === "горячий ключ";
+        if (isQueen && isPasswordCorrect) {
+          authError.hidden = true;
+          authGate.classList.add("hide");
+          authGate.setAttribute("aria-hidden", "true");
+          document.body.classList.remove("locked");
+          window.setTimeout(() => document.querySelector(".gift-button").focus(), 450);
+          return;
+        }
+        authError.hidden = false;
+        document.querySelector("#auth-password").select();
+      });
 
       const modal = document.querySelector(".modal");
       const gift = document.querySelector(".gift-button");
